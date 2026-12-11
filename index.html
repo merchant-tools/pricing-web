@@ -4246,7 +4246,7 @@ async function exportListingWorkbook(buffer,layout,entries,direct) {
   for (const e of entries) {
     if (!e.code || !Number.isSafeInteger(e.n) || e.n <= layout.header || byRow.has(e.n)) throw Error('Geçersiz listeleme satırı.');
     if (![e.transferLira,e.trendyolLira].every(v => Number.isSafeInteger(v) && v >= 0) ||
-        (direct ? e.transferLira !== e.trendyolLira : e.transferLira === 0) ||
+        (direct && e.transferLira !== e.trendyolLira) ||
         (e.buyboxLira !== null && (!Number.isSafeInteger(e.buyboxLira) || e.buyboxLira < 0))) throw Error('Geçersiz listeleme fiyatı.');
     if (!Number.isSafeInteger(e.stock) || e.stock < 0) throw Error('Geçersiz stok adedi.');
     byRow.set(e.n,e);
@@ -5987,6 +5987,7 @@ function initializeMarketWindow() {
 let activeExcelImport = null, trendyolStep = null;
 const trendyolFileNames = {products:'Ürün Listesi',prices:'Stok & Fiyat',complete:'Ürün Listesi'};
 const trendyolSourceFields = {products:['commission','marketVat'],prices:['gross','stock']};
+const trendyolConflictLabels = {gross:'Fiyat',stock:'Stok',commission:'Komisyon',marketVat:'KDV'};
 // A symbol travels with an edited row without becoming a column or a clipboard value.
 const trendyolRowInfo = Symbol('Trendyol aktarımı');
 
@@ -6234,12 +6235,16 @@ async function importTrendyolFile(source,file) {
       for (const row of rows) {
         if (!row.barcode) continue;
         const old = stocks.get(row.barcode);
-        if (old) old.duplicate = true;
-        else {
+        const zeroPrice = row.grossLira === 0 && cashInput(row.gross,true) === 0;
+        if (old) {
+          old.duplicate = true;
+          old.allPricesZero = old.allPricesZero && zeroPrice;
+        } else {
           const buybox = row.buybox?.trim(), buyboxLira = row.buyboxLira ?? null;
           stocks.set(row.barcode,{
             stock:row.stock ?? '',trendyolLira:row.grossLira ?? null,buyboxLira,sellerSku:row.sellerSku,
-            invalidBuybox:Boolean(buybox && !/^[-–—]$/.test(buybox) && buyboxLira === null),duplicate:false
+            invalidBuybox:Boolean(buybox && !/^[-–—]$/.test(buybox) && buyboxLira === null),
+            duplicate:false,allPricesZero:zeroPrice
           });
         }
       }
@@ -6308,7 +6313,7 @@ let inspectedSku = -1, lastInspectedProduct = -1, railFrame = 0;
 function skuPriceCents(row) {
   if (!skuPriceCache.has(row)) {
     const result = marketTableCalculation(row);
-    skuPriceCache.set(row,hasMarketBasePrice(result) ? result.target : null);
+    skuPriceCache.set(row,result && result.target >= 0 ? result.target : null);
   }
   return skuPriceCache.get(row);
 }
@@ -6923,11 +6928,11 @@ function buildExportRows(kind) {
   const products = trendyolStep?.books?.products, prices = trendyolStep?.books?.prices;
   const source = listing ? products : priceBook;
   if (!source) return [];
-  const index = direct ? null : marketSkuIndex();
   return source.rows.map(original => {
-    const code = original.code, hit = index?.get(code), stockRecord = prices?.stocks.get(code);
-    const collision = source.duplicates.has(code) || hit?.others?.length ||
-      products?.duplicates.has(code) || stockRecord?.duplicate;
+    const code = original.code, stockRecord = prices?.stocks.get(code);
+    const duplicate = source.duplicates.has(code) || products?.duplicates.has(code) || stockRecord?.duplicate;
+    const hit = (!direct || duplicate) ? marketSkuIndex().get(code) : null;
+    const collision = duplicate || hit?.others?.length;
     const tableRow = hit ? sheetRows.market[hit.first] : null;
     const cents = tableRow && !collision ? skuPriceCents(tableRow) : null;
     // Stocks have already been validated by the Excel reader. An empty cell is different from zero.
@@ -6939,7 +6944,13 @@ function buildExportRows(kind) {
     else if ((!direct && !tableRow) || (listing && !stockRecord)) problem = 'Eşleşme yok';
     if (listing) {
       const trendyolLira = stockRecord?.trendyolLira ?? null;
-      const transferLira = direct ? trendyolLira : floorToLira(cents);
+      let transferLira = direct ? trendyolLira : floorToLira(cents);
+      if (collision && tableRow) {
+        const conflicts = tableRow[trendyolRowInfo]?.conflicts ?? [];
+        for (const key of conflicts) problem += ' · '+trendyolConflictLabels[key]+' çelişkili';
+        // A repeated barcode still blocks export, even when all its prices agree at zero.
+        if (!direct && !hit.others?.length && stockRecord?.allPricesZero && cashInput(tableRow.gross,true) === 0) transferLira = 0;
+      }
       return {
         n:original.n,code,name:original.name || tableRow?.productName || '',
         sellerSku:original.sellerSku,stockSku:stockRecord?.sellerSku,
@@ -7058,8 +7069,7 @@ const listingFilters = {
 function listingRowIssues(matchProblem,stockRecord,trendyolLira,transferLira,stock,direct) {
   let price = '';
   if (trendyolLira === null) price = 'Trendyol satış fiyatı eksik veya geçersiz.';
-  else if (!direct && transferLira === 0) price = 'Temu temel fiyatı tam TL’ye yuvarlandığında 0 TL oluyor. Aktarılacak temel fiyat en az 1 TL olmalı.';
-  else if (!direct && !(transferLira > 0)) price = 'Temu temel fiyatı hesaplanamadı. Hesaplama tablosundaki satış fiyatını, oranları ve platform hizmet bedelini kontrol edin.';
+  else if (!direct && (!Number.isSafeInteger(transferLira) || transferLira < 0)) price = 'Temu temel fiyatı hesaplanamadı. Hesaplama tablosundaki satış fiyatını, oranları ve platform hizmet bedelini kontrol edin.';
   if (stockRecord?.invalidBuybox) price = (price+' BuyBox fiyatı geçersiz.').trim();
   if (!matchProblem && !price && stock !== null) return null;
   return {unmatched:matchProblem,price,stock:stock === null ? 'Stok adedi eksik veya geçersiz.' : ''};
@@ -7090,9 +7100,8 @@ function updateListingFiles(books) {
 }
 
 function listingCounts(rows) {
-  const counts = {all:rows.length,ready:0,issues:0,unmatched:0,price:0,stock:0,zero:0};
+  const counts = {all:rows.length,ready:0,issues:0,unmatched:0,price:0,stock:0};
   for (const row of rows) {
-    if (row.transferLira === 0) counts.zero++;
     if (!row.issues) {counts.ready++;continue;}
     counts.issues++;
     for (const key of ['unmatched','price','stock']) if (row.issues[key]) counts[key]++;
@@ -7123,7 +7132,6 @@ function renderListingSummary(books) {
   } else if (counts.all && books?.products && books?.prices) {
     line('ok','check','Tüm ürünler eşleşti. Fiyat ve stok bilgileri geçerli.');
   }
-  if (counts.zero) line('warn',null,shortNumber.format(counts.zero)+' ürünün fiyatı tam TL’ye yuvarlandığında 0 TL oluyor.');
   if (extra) line('warn',null,'Yalnızca Stok & Fiyat dosyasında bulunan '+shortNumber.format(extra)+' ek SKU aktarım dışında.');
 }
 
