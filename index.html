@@ -738,6 +738,41 @@ svg.receipt-icon{width:20px;height:20px;color:var(--orange-text)}
 .sheet-pane .sheet-table thead th:not([aria-selected="true"]):not(:hover),.sheet-pane .sku-match-grid thead th:not([aria-selected="true"]):not(:hover){background:var(--soft);color:var(--muted)}
 .sheet-pane .sheet-table thead th.out-cell:not([aria-selected="true"]):not(:hover),.sheet-pane .sku-match-grid thead th[data-field="target"]:not([aria-selected="true"]):not(:hover){background:var(--wash);color:var(--orange-text)}
 .sheet-pane .sheet-table thead th{padding-block:4px}
+.product-tools{display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px;width:100%;min-width:0}
+.product-tools .listing-search{height:34px;flex:1 1 235px;max-width:410px}
+#product-search{width:100%;min-width:0;border:0;outline:0;background:transparent;height:100%;padding:0;font-size:13px;color:var(--ink)}
+.product-tools .listing-icon{width:16px;height:16px}
+#product-filters{display:flex;flex-wrap:wrap;align-items:center;gap:3px;min-width:0}
+#product-filters button{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:var(--surface);border:1px solid transparent;border-radius:6px;color:var(--muted);font-size:13px;font-weight:550}
+#product-filters button:hover{background:var(--soft)}
+#product-filters button[aria-pressed=true]{background:var(--wash);color:var(--orange-text);border-color:var(--orange-line)}
+#product-filters span{font-size:12px;line-height:18px;padding:0 5px;border-radius:4px;background:var(--soft);font-variant-numeric:tabular-nums}
+#product-filters [data-filter=ready] span{background:#e9f6ee;color:#176b36}
+#product-filters [data-filter=issues] span{background:#ffebeb;color:var(--error-text)}
+#product-price-source{margin-inline-start:auto;max-width:100%;min-height:32px;padding:4px 7px;border:1px solid var(--stroke);border-radius:6px;background:var(--surface);font-size:12px}
+#product-match-count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#product-empty{margin:18px 8px;text-align:center;font-size:13px;color:var(--muted)}
+.sheet-main:has(.product-tools:not([hidden])){--index-width:4.7rem}
+.sheet-main:has(.product-tools:not([hidden])) .row-select{display:flex;align-items:center;gap:5px;padding-inline:4px;cursor:pointer;font-size:12px}
+.sheet-main:has(.product-tools:not([hidden])) .select-all-cells{justify-content:start;padding-inline-start:7px;cursor:pointer}
+.sheet-main:has(.product-tools:not([hidden])) :is(.row-select,.select-all-cells)::before{content:"";display:grid;place-items:center;box-sizing:border-box;flex:none;width:15px;height:15px;border:1px solid #aaa;border-radius:4px;background:white;color:white;line-height:1;font-size:12px;font-weight:700}
+.sheet-main:has(.product-tools:not([hidden])) :is(.row-select,.select-all-cells)[aria-checked=true]::before{content:"✓";background:var(--orange-text);border-color:var(--orange-text)}
+.sheet-main:has(.product-tools:not([hidden])) .select-all-cells[aria-checked=mixed]::before{content:"–";background:var(--orange-text);border-color:var(--orange-text)}
+#rows .product-problem>:is(td,.row-number):not([aria-selected=true]){background:#fff3f3}
+#rows .product-problem .row-number{color:var(--error-text)}
+#rows .product-problem [data-key=productName]{height:19px;line-height:17px;padding-block:1px}
+.product-issue{display:block;padding:0 var(--cell-inset);height:17px;line-height:15px;font-size:11.5px;font-weight:550;color:var(--error-text);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#listing-window .listing-jump{display:flex;align-items:center;background:none;border:0;padding:0;max-width:100%;color:var(--orange-text);font-size:11px;line-height:15px;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+#listing-window .listing-jump:hover{color:var(--ink)}
+#listing-window .listing-jump:focus-visible{outline-offset:1px}
+@media(max-width:750px){
+  .product-tools{gap:5px 8px}
+  .product-tools .listing-search{max-width:none;flex-basis:180px}
+  #product-filters{order:3;gap:2px}
+  #product-filters button{padding:4px 5px;gap:3px;font-size:12px}
+  #product-filters span{font-size:11px;padding:0 3px}
+  #product-match-count{order:4}
+}
 @media(max-width:600px){
   .sheet-toolbar{align-items:stretch;gap:8px}
   .sheet-tools{width:100%;justify-content:space-between}
@@ -977,6 +1012,23 @@ svg.receipt-icon{width:20px;height:20px;color:var(--orange-text)}
               <input type="file" id="trendyol-prices-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Stok &amp; Fiyat dosyası" hidden>
               <button type="button" class="import-reset" id="restart-import" title="Excel dosya seçimlerini sıfırla" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4v4h4M3.5 8a7 7 0 1 1 .2 4.6"/></svg>Sıfırla</button>
             </div>
+            <div class="product-tools" id="product-tools" hidden>
+              <label class="listing-search">
+                <svg class="listing-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#listing-icon-search"/></svg>
+                <input type="search" id="product-search" placeholder="SKU, barkod veya ürün adı ara" aria-label="Ürün tablosunda SKU, barkod veya ürün adı ara" aria-keyshortcuts="Control+f Meta+f" aria-controls="rows" aria-describedby="product-search-help" autocomplete="off" spellcheck="false">
+              </label>
+              <span class="sr" id="product-search-help">Toplu aramak için Excel’den birden fazla barkod veya stok kodu yapıştırın.</span>
+              <div id="product-filters" role="group" aria-label="Ürün durumu" hidden>
+                <button type="button" data-filter="all" aria-pressed="true" aria-controls="rows">Tümü <span></span></button>
+                <button type="button" data-filter="ready" aria-pressed="false" aria-controls="rows">Aktarıma hazır <span></span></button>
+                <button type="button" data-filter="issues" aria-pressed="false" aria-controls="rows">Sorunlu <span></span></button>
+              </div>
+              <select id="product-price-source" aria-label="Listeleme fiyat kaynağı" hidden>
+                <option value="temu">Temu temel fiyatı</option>
+                <option value="trendyol">Trendyol satış fiyatı</option>
+              </select>
+              <span id="product-match-count" role="status" hidden></span>
+            </div>
           </header>
           <div class="sheet-pane-body">
             <div class="sheet-products">
@@ -989,6 +1041,7 @@ svg.receipt-icon{width:20px;height:20px;color:var(--orange-text)}
                     <tbody id="rows"></tbody>
                     <tbody class="sheet-spacer" id="market-space-after" aria-hidden="true" hidden><tr><td colspan="8"></td></tr></tbody>
                   </table>
+                  <p id="product-empty" role="status" hidden></p>
                 </div>
               </div>
             </div>
@@ -3813,7 +3866,7 @@ function excelColumn(address) {
   return column - 1;
 }
 
-async function visitWorkbookRows(part,strings,budget,acceptColumn,visit) {
+async function visitWorkbookRows(part,strings,budget,acceptColumn,visit,usedStrings) {
   let cells, cell, column, nextColumn, rowNumber = 0, width = 0, capture = false, phonetic = false;
   await streamExcelXml(part,(name,a) => {
     if (name === 'row') {
@@ -3836,7 +3889,10 @@ async function visitWorkbookRows(part,strings,budget,acceptColumn,visit) {
     if (name === 'v' || name === 't') capture = false;
     if (name === 'rPh') phonetic = false;
     if (name === 'c' && cell) {
-      if (cell.type === 's') cell.value = cell.value.trim() ? strings[Number(cell.value)] ?? '' : '';
+      if (cell.type === 's') {
+        if (cell.value.trim()) usedStrings?.add(Number(cell.value));
+        cell.value = cell.value.trim() ? strings[Number(cell.value)] ?? '' : '';
+      }
       if (cell.type === 'b') cell.value = cell.value === '1' ? 'TRUE' : 'FALSE';
       cell.numeric = cell.type === 'n';
       cells.set(column,cell); cell = null;
@@ -4025,11 +4081,25 @@ function listingProjection(source,standard,name) {
     moves:source.header !== 1 || [...columns].some(([col,dest]) => col !== dest)};
 }
 
+// Worksheet references use physical source rows, including products removed in the grid.
+function projectedRow(sheet,n) {
+  const removed = sheet.removedRows;
+  let low = 0, high = removed?.length || 0;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if (removed[mid] <= n) low = mid + 1;
+    else high = mid;
+  }
+  return Math.max(1,n - sheet.header + 1 - low);
+}
+
 function projectRange(value,sheet) {
   if (!sheet?.moves) return value;
-  return value.replace(/(\$?)([A-Z]{1,3})(\$?)(\d+)/g,(match,absCol,letters,absRow,n) => {
+  return value.replace(/(\$?)([A-Z]{1,3})(\$?)(\d+)/g,(match,absCol,letters,absRow,n,offset) => {
     const col = excelColumn(letters), dest = sheet.columns.get(col) ?? col;
-    const row = Number(n) === 1048576 ? 1048576 : Math.max(1,Number(n) - sheet.header + 1);
+    // If the first product was removed, validation still starts below the header.
+    const removedStart = value[offset + match.length] === ':' && sheet.removed?.has(Number(n));
+    const row = Number(n) === 1048576 ? 1048576 : removedStart ? projectedRow(sheet,Number(n)-1)+1 : projectedRow(sheet,Number(n));
     return absCol + excelLetters(dest) + absRow + row;
   });
 }
@@ -4074,9 +4144,10 @@ function listingValues(entry) {
     entry.buyboxLira === null ? '' : String(entry.buyboxLira),String(entry.stock)];
 }
 
-function patchListingSheet(xml,sheet,entries,strings) {
+function patchListingSheet(xml,sheet,entries,strings,usedStrings) {
   const width = sheet.headings.length, parts = [];
-  const dimension = 'A1:'+excelLetters(width-1)+Math.max(1,sheet.lastRow-sheet.header+1);
+  const dimension = 'A1:'+excelLetters(width-1)+projectedRow(sheet,sheet.lastRow);
+  let removedLinkStart = null;
   let previous = 0, row, col, cell, sourceRow = 0, nextCol = 0, colStart, hasCols = false, seenHeader = false, hasDimension = false;
   function replace(from,to,value) {
     if (from < previous) throw Error('Excel hücre yapısı doğrulanamadı.');
@@ -4112,7 +4183,8 @@ function patchListingSheet(xml,sheet,entries,strings) {
       replace(start,end,setXmlAttribute(raw(),'defaultRowHeight','14.4'));
     } else if (name === 'row') {
       sourceRow = a.r ? Number(a.r) : sourceRow + 1;
-      row = {n:sourceRow-sheet.header+1,start,end,tag:raw(),prefix:tag.name.slice(0,-3),cells:new Map(),hasData:false,lastCell:end};
+      const skipped = sourceRow < sheet.header || sheet.removed?.has(sourceRow);
+      row = {n:skipped ? 0 : projectedRow(sheet,sourceRow),start,end,tag:raw(),prefix:tag.name.slice(0,-3),cells:new Map(),hasData:false,lastCell:end};
       nextCol = 0;
     } else if (name === 'c' && row) {
       col = a.r ? excelColumn(a.r) : nextCol;
@@ -4123,7 +4195,10 @@ function patchListingSheet(xml,sheet,entries,strings) {
     } else if (name === 'dimension') {
       replace(start,end,setXmlAttribute(raw(),'ref',dimension));
       hasDimension = true;
+    } else if (name === 'hyperlink' && sheet.removed?.has(Number(/\d+$/.exec(a.ref)?.[0]))) {
+      removedLinkStart = start;
     } else if (sheet.moves && ['autoFilter','mergeCell','dataValidation','selection','pane','sheetView','hyperlink','conditionalFormatting','protectedRange','ignoredError'].includes(name)) {
+      if (name === 'hyperlink' && a['r:id']) sheet.keptLinks?.add(a['r:id']);
       const next = raw().replace(/(\s(?:ref|sqref|activeCell|topLeftCell)\s*=\s*)(["'])([^"']*)\2/g,
         (_,key,q,v) => key+q+projectRange(v,sheet)+q);
       if (next !== raw()) replace(start,end,next);
@@ -4131,13 +4206,17 @@ function patchListingSheet(xml,sheet,entries,strings) {
   };
   parser.onclosetag = qname => {
     const name = qname.split(':').pop(), end = parser.position;
-    if (name === 'cols') {
+    if (name === 'hyperlink' && removedLinkStart !== null) {
+      replace(removedLinkStart,end,'');
+      removedLinkStart = null;
+    } else if (name === 'cols') {
       replace(colStart,end,fixedWidths(qname.slice(0,-4)));
     } else if (name === 'c' && cell) {
       if (row.n > 0) {
         const body = xml.slice(cell.end,end);
         // A styled empty cell is common in the gap columns of the lead-time sheet.
         const value = /<(?:\w+:)?v(?:\s[^>]*)?>([^<]*)</.exec(body)?.[1];
+        if (cell.type === 's' && value !== undefined) usedStrings?.add(Number(value));
         const hasValue = cell.formula || (cell.type === 's' ? Boolean(strings[Number(value)]) && value !== undefined :
           Boolean(value)) || /<(?:\w+:)?t(?:\s[^>]*)?>[^<]+</.test(body);
         if (cell.dest === undefined && hasValue) throw Error(sheet.name+' sayfasında başlığı olmayan bir veri sütunu var.');
@@ -4239,7 +4318,30 @@ function orderListingTabs(xml,order) {
     }));
 }
 
-async function exportListingWorkbook(buffer,layout,entries,direct) {
+// Discard orphaned URLs and strings as well as the deleted worksheet rows.
+async function pruneListingResources(parts,product,usedStrings,budget) {
+  const slash = product.path.lastIndexOf('/') + 1;
+  const relPath = product.path.slice(0,slash)+'_rels/'+product.path.slice(slash)+'.rels';
+  const rels = parts.zip.file(relPath);
+  if (rels) {
+    const xml = await boundedXml(rels,budget);
+    parts.zip.file(relPath,xml.replace(/<(?:[\w.-]+:)?Relationship\s[^<>]*\/>/g,tag => {
+      const id = /\sId=["']([^"']+)["']/.exec(tag)?.[1];
+      return id && /\/hyperlink["']/.test(tag) && !product.keptLinks.has(id) ? '' : tag;
+    }));
+  }
+  const path = [...parts.rels.values()].find(rel=>rel.type === 'sharedStrings')?.path;
+  if (!path || !parts.strings.length) return;
+  const xml = await boundedXml(parts.zip.file(path),budget);
+  let index = 0;
+  // Keep indices stable for rich text and strings shared with other worksheets.
+  const clean = xml.replace(/<((?:[\w.-]+:)?si)\b[^<>]*?(?:\/>|>[\s\S]*?<\/\1>)/g,
+    (item,tag) => usedStrings.has(index++) ? item : '<'+tag+'/>');
+  if (index !== parts.strings.length) throw Error('Excel metinleri doğrulanamadı.');
+  parts.zip.file(path,clean.replace(/<(?:[\w.-]+:)?sst\b[^<>]*>/,tag=>tag.replace(/\s(?:count|uniqueCount)="\d+"/g,'')));
+}
+
+async function exportListingWorkbook(buffer,layout,entries,direct,removedRows = []) {
   if (!entries.length) throw Error('İndirilecek ürün bulunamadı.');
   const budget = importBudget(), parts = await openExcelParts(buffer,budget);
   const byRow = new Map();
@@ -4254,6 +4356,15 @@ async function exportListingWorkbook(buffer,layout,entries,direct) {
   const sheetPaths = parts.sheets.map(s => ({...s,path:parts.rels.get(s.id)?.path}));
   const sourceSheet = sheetPaths.find(s => s.path === layout.path);
   const product = listingProjection(layout,listingHeadings,sourceSheet.name);
+  product.removedRows = removedRows.slice().sort((a,b)=>a-b);
+  product.removed = new Set(product.removedRows);
+  if (product.removed.size !== removedRows.length || removedRows.some(n =>
+      !Number.isSafeInteger(n) || n <= layout.header || n > layout.lastRow || byRow.has(n))) {
+    throw Error('Çıkarılan ürün satırları doğrulanamadı.');
+  }
+  product.moves ||= removedRows.length > 0;
+  product.keptLinks = new Set();
+  const usedStrings = removedRows.length ? new Set() : null;
   const sheets = [product];
   let lead = sheetPaths.find(s => trendyolHeaderKey(s.name) === 'terminsuresibilgileri');
   if (!lead) {
@@ -4278,9 +4389,13 @@ async function exportListingWorkbook(buffer,layout,entries,direct) {
       throw Error('Ek Excel nesnelerinin konumu eski düzene güvenle taşınamıyor. Trendyol’dan indirilen özgün dosyayı seçin.');
     }
     const xml = projectReferences(original,sheet,sheets);
-    if (sheet) parts.zip.file(file.path,patchListingSheet(xml,sheet,sheet.product ? byRow : null,parts.strings));
-    else if (xml !== original) parts.zip.file(file.path,xml);
+    if (sheet) parts.zip.file(file.path,patchListingSheet(xml,sheet,sheet.product ? byRow : null,parts.strings,usedStrings));
+    else {
+      if (usedStrings) await visitWorkbookRows(part,parts.strings,budget,()=>true,()=>{},usedStrings);
+      if (xml !== original) parts.zip.file(file.path,xml);
+    }
   }
+  if (usedStrings) await pruneListingResources(parts,product,usedStrings,budget);
   if (sheets.some(s => s.moves) || renamed.size || reorder) {
     const part = parts.zip.file(parts.workbookPath), original = await boundedXml(part,budget);
     let xml = projectReferences(original,null,sheets);
@@ -4293,6 +4408,7 @@ async function exportListingWorkbook(buffer,layout,entries,direct) {
   }
   const bytes = await parts.zip.generateAsync({type:'arraybuffer',compression:'DEFLATE'});
   const check = await JSZip.loadAsync(bytes);
+  const outputRows = new Map(entries.map(e=>[projectedRow(product,e.n),e]));
   for (const sheet of sheets) {
     let readHeader = false;
     await visitWorkbookRows(check.file(sheet.path),parts.strings,importBudget(),
@@ -4303,16 +4419,19 @@ async function exportListingWorkbook(buffer,layout,entries,direct) {
           });
           readHeader = true;
         } else if (sheet.product) {
-          const key = n + sheet.header - 1, e = byRow.get(key);
-          if (!e) return;
+          const e = outputRows.get(n);
+          if (!e) {
+            if (cells.get(1)?.value) throw Error('Çıktıda beklenmeyen bir ürün var.');
+            return;
+          }
           if (trendyolCell('barcode',cells.get(1),parts.formats) !== e.code ||
               listingValues(e).some((v,i) => cells.get(i+13)?.value !== v)) throw Error('Çıktıdaki barkod, fiyat veya stok doğrulanamadı.');
-          byRow.delete(key);
+          outputRows.delete(n);
         }
       });
     if (!readHeader) throw Error('Çıktı başlıkları doğrulanamadı.');
   }
-  if (byRow.size) throw Error('Çıktıdaki ürün satırları doğrulanamadı.');
+  if (outputRows.size) throw Error('Çıktıdaki ürün satırları doğrulanamadı.');
   return bytes;
 }
 
@@ -4324,7 +4443,7 @@ self.onmessage = async ({data}) => {
       self.postMessage({type:'done',...await readTemuPrices(buffer)}); return;
     }
     if (data.task === 'export-listing') {
-      const bytes = await exportListingWorkbook(buffer,data.layout,data.entries,data.direct);
+      const bytes = await exportListingWorkbook(buffer,data.layout,data.entries,data.direct,data.removedRows);
       self.postMessage({type:'done',bytes},[bytes]); return;
     }
     const budget = importBudget();
@@ -4701,6 +4820,7 @@ function paintCells(rect, selected, attribute = 'aria-selected') {
 function markSheetRow(index,selected) {
   const tr = sheetRowAt(index);
   if (!tr) return;
+  if (mode === 'market' && index >= 0) tr.querySelector('.row-select').setAttribute('aria-checked',String(selected));
   if (selected) tr.setAttribute('aria-selected','true'); else tr.removeAttribute('aria-selected');
   for (const cell of tr.children) {
     if (selected) cell.setAttribute('aria-selected','true'); else cell.removeAttribute('aria-selected');
@@ -4763,7 +4883,8 @@ function showSelectedRows(rows,anchor,end,scroll = false) {
   focusSheetCell({row:end,col:0},scroll);
 }
 function rowSelectionStart(row,event) {
-  const previous = sheetRange?.rows, add = event.ctrlKey || event.metaKey;
+  const previous = sheetRange?.rows;
+  const add = event.ctrlKey || event.metaKey || (mode === 'market' && !event.shiftKey);
   return {anchor:event.shiftKey && previous?.size ? sheetRange.anchor.row : row,
     base:add ? previous : null, subtract:add && !event.shiftKey && previous?.has(row)};
 }
@@ -4808,7 +4929,7 @@ function sheetClipboardText(top,bottom,columns,rows = null) {
   const includeResult = columns.some(x => outputs.includes(keys[x]));
   for (let y = Math.max(0,top); y <= bottom; y++) {
     if (rows && !rows.has(y)) continue;
-    const row = sheetRows[mode][y];
+    const row = sheetRows[mode][sheetDataIndex(y)];
     const result = includeResult && (mode === 'market' ? marketTableCalculation(row) : retailCalculation(row,fx()));
     const values = columns.map(x => {
       const key = keys[x];
@@ -4881,6 +5002,13 @@ function showCopyNotice(message) {
 }
 function writeSheetCells(start,grid) {
   // Validate the whole operation before writing any product row.
+  if (mode === 'market' && productView.indices) {
+    const indices = productView.indices.slice(start.row,start.row+grid.length);
+    if (indices.length !== grid.length) throw Error('Yapıştırılacak veri için filtrede yeterli satır yok.');
+    const updates = indices.map((row,i)=>applyPastedCells(mode,sheetRows.market,{row,col:start.col},[grid[i]])[0]);
+    commitSelectedRows(indices,updates);
+    return;
+  }
   if (mode === 'market' && start.row + grid.length > marketLimits.rows) {
     throw Error(marketCapacityMessage(marketLimits.rows - start.row));
   }
@@ -4921,8 +5049,10 @@ function clearSelectedCells(event) {
 function fillSheetDown(source,last) {
   const {top,bottom,left,right} = source, keys = sheetFieldsFor[mode].slice(left,right + 1);
   if (!keys.length || top < 0 || last <= bottom) return;
-  const rows = sheetRows[mode];
-  const values = rows.slice(top,bottom + 1).map(row => keys.map(key => row[key] ?? ''));
+  const values = Array.from({length:bottom-top+1},(_,i) => {
+    const row = sheetRows[mode][sheetDataIndex(top+i)];
+    return keys.map(key=>row[key] ?? '');
+  });
   if (!values.some(line => line.some(value => value.trim()))) {
     get('copy-status').textContent = 'Doldurmak için önce kaynak hücreye veri girin.';
     return;
@@ -4931,8 +5061,10 @@ function fillSheetDown(source,last) {
   try {
     writeSheetCells({row:bottom + 1,col:left},Array.from({length:count},(_,i) => values[i % values.length]));
     const first = {row:top,col:left};
-    setSheetRange(first,{row:last,col:right});
-    focusSheetCell(first);
+    if (sheetRange) {
+      setSheetRange(first,{row:last,col:right});
+      focusSheetCell(first);
+    }
     get('copy-status').textContent = '';
     showCopyNotice(count + ' satır dolduruldu.');
   } catch (error) {
@@ -4941,7 +5073,7 @@ function fillSheetDown(source,last) {
 }
 
 function updateFillPreview(drag,row) {
-  const next = Math.max(drag.source.bottom,Math.min(row,sheetRows[mode].length - 1)), previous = drag.toRow;
+  const next = Math.max(drag.source.bottom,Math.min(row,sheetViewLength() - 1)), previous = drag.toRow;
   if (previous === next) return;
   paintCells({...drag.source,top:Math.min(previous,next) + 1,bottom:Math.max(previous,next)},
     next > previous,'data-fill-preview');
@@ -4968,14 +5100,17 @@ function pasteSheetEvent(event) {
     const grid = parseSheetText(text);
     if (!grid.length) return;
     if (disjointRows(sheetRange)) {
+      const count = sheetRange.rows.size;
       writeSelectedRows(grid);
-      get('copy-status').textContent = sheetRange.rows.size.toLocaleString('tr-TR') + ' satıra yapıştırıldı.';
+      get('copy-status').textContent = count.toLocaleString('tr-TR') + ' satıra yapıştırıldı.';
       return;
     }
     writeSheetCells(start,grid);
     const width = grid.reduce((max,row) => Math.max(max,row.length),0);
-    setSheetRange(start,{row:start.row + grid.length - 1,col:Math.min(columnCount,start.col + width) - 1});
-    focusSheetCell(start);
+    if (sheetRange || mode !== 'market' || !productView.indices) {
+      setSheetRange(start,{row:start.row + grid.length - 1,col:Math.min(columnCount,start.col + width) - 1});
+      focusSheetCell(start);
+    }
     get('copy-status').textContent = grid.length + ' satır yapıştırıldı.';
   } catch (error) {
     get('copy-status').textContent = error.message;
@@ -4986,17 +5121,18 @@ function gridKeydown(event) {
   const point = gridEventPoint(event.target);
   if (!point) return;
   const command = event.ctrlKey || event.metaKey;
-  const last = {row:sheetRows[mode].length - 1,col:sheetColumnKeys(mode).length - 1};
+  const last = {row:sheetViewLength() - 1,col:sheetColumnKeys(mode).length - 1};
   const rect = sheetRange?.rect;
   if (command && event.key.toLowerCase() === 'd' && rect && rect.top >= 0 && rect.left < sheetFieldsFor[mode].length && rect.bottom > rect.top) {
     event.preventDefault();
     if (disjointRows(sheetRange)) {
-      const first = sheetRows[mode][rect.top], values = sheetFieldsFor[mode].map(key => first[key] ?? '');
+      const first = sheetRows[mode][sheetDataIndex(rect.top)], values = sheetFieldsFor[mode].map(key => first[key] ?? '');
       if (!values.some(value => value.trim())) { get('copy-status').textContent = 'Doldurmak için önce kaynak hücreye veri girin.'; return; }
       try {
+        const count = sheetRange.rows.size;
         writeSelectedRows([values]);
         get('copy-status').textContent = '';
-        showCopyNotice((sheetRange.rows.size - 1) + ' satır dolduruldu.');
+        showCopyNotice((count - 1) + ' satır dolduruldu.');
       } catch (error) { get('copy-status').textContent = error.message; }
     } else fillSheetDown({...rect,bottom:rect.top},rect.bottom);
     return;
@@ -5016,7 +5152,11 @@ function gridKeydown(event) {
     if (field.dataset.key && field.selectionStart != null &&
         !(field.selectionStart === 0 && field.selectionEnd === field.value.length) &&
         (!sheetRange || samePoint(sheetRange.anchor,sheetRange.end))) return;
-    event.preventDefault(); setSheetRange({row:point.row === columnHeaderRow ? columnHeaderRow : 0,col:0},last); return;
+    event.preventDefault();
+    if (mode === 'market') {
+      if (!sheetRange?.rows || sheetRange.rows.size !== sheetViewLength()) selectAllSheetCells();
+    } else setSheetRange({row:point.row === columnHeaderRow ? columnHeaderRow : 0,col:0},last);
+    return;
   }
   if (event.key === 'Escape') { setSheetRange(point); return; }
   const delta = {ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[event.key];
@@ -5035,16 +5175,22 @@ function selectionFocus(first) {
   return mode === 'market' && marketWindowed ? {row:Math.max(first.row,marketStart),col:first.col} : first;
 }
 function selectSheetColumn(col) {
-  const first = {row:sheetRows[mode].length ? 0 : columnHeaderRow,col};
-  setSheetRange(first,{row:sheetRows[mode].length - 1,col},{column:true});
+  const first = {row:sheetViewLength() ? 0 : columnHeaderRow,col};
+  setSheetRange(first,{row:sheetViewLength() - 1,col},{column:true});
   focusSheetCell(selectionFocus(first));
 }
 
 function selectAllSheetCells() {
-  const rows = sheetRows[mode];
-  const first = {row:rows.length ? 0 : columnHeaderRow,col:0};
-  const last = {row:rows.length - 1,col:sheetColumnKeys(mode).length - 1};
-  setSheetRange(first,last,{rows:new Set(rows.keys()),all:true});
+  const count = sheetViewLength();
+  if (mode === 'market' && (!count || sheetRange?.rows?.size === count)) {
+    resetSheetSelection();
+    return;
+  }
+  const first = {row:count ? 0 : columnHeaderRow,col:0};
+  const last = {row:count - 1,col:sheetColumnKeys(mode).length - 1};
+  const rows = new Set();
+  for (let i=0;i<count;i++) rows.add(i);
+  setSheetRange(first,last,{rows,all:true});
   focusSheetCell(selectionFocus(first));
 }
 
@@ -5065,7 +5211,7 @@ function initializeSheetClipboard() {
   fillHandle.setAttribute('aria-label','Seçili hücreleri son satıra kadar doldur');
   fillHandle.title = 'Aşağı doldurmak için sürükleyin. Son satıra kadar doldurmak için çift tıklayın.';
   function fillToLast() {
-    if (sheetRange) fillSheetDown(sheetRange.rect,sheetRows[mode].length - 1);
+    if (sheetRange) fillSheetDown(sheetRange.rect,sheetViewLength() - 1);
   }
   fillHandle.addEventListener('dblclick',event => { event.preventDefault(); fillToLast(); });
   fillHandle.addEventListener('click',event => { if (event.detail === 0) fillToLast(); });
@@ -5119,7 +5265,7 @@ function initializeSheetClipboard() {
       const tr = document.elementFromPoint(lineX,lineY)?.closest('tr');
       let row = gridDrag.endRow;
       if (lineY < area.top) row = marketWindowed ? marketStart : 0;
-      else if (lineY >= area.bottom) row = marketWindowed ? marketEnd - 1 : sheetRows[mode].length - 1;
+      else if (lineY >= area.bottom) row = marketWindowed ? marketEnd - 1 : sheetViewLength() - 1;
       else if (tr?.parentElement === body) row = Number(tr.dataset.index);
       if (Math.abs(y - gridDrag.startY) >= 3) gridDrag.moved = true;
       if (row !== gridDrag.endRow) {
@@ -5134,7 +5280,7 @@ function initializeSheetClipboard() {
       const area = body.getBoundingClientRect();
       let row = gridDrag.toRow;
       if (tr?.parentElement === body) row = Number(tr.dataset.index);
-      else if (y >= area.bottom) row = marketWindowed ? marketEnd - 1 : sheetRows[mode].length - 1;
+      else if (y >= area.bottom) row = marketWindowed ? marketEnd - 1 : sheetViewLength() - 1;
       else if (y <= area.top) row = gridDrag.source.bottom;
       if (row !== gridDrag.source.bottom) gridDrag.moved = true;
       updateFillPreview(gridDrag,row);
@@ -5444,7 +5590,7 @@ function sheetCellTipText(field) {
   const key = field.dataset.key, label = key === 'category' ? field.firstElementChild : field;
   const displayed = field.tagName === 'INPUT' ? field.value || field.placeholder : label.textContent || field.dataset.example;
   if (!displayed?.trim()) return '';
-  const full = key === 'productName' ? sheetRows[mode][Number(field.closest('tr').dataset.index)].productName || displayed : displayed;
+  const full = key === 'productName' ? sheetRows[mode][sheetDataIndex(Number(field.closest('tr').dataset.index))].productName || displayed : displayed;
   const detail = field.dataset.result === 'target' ? field.getAttribute('aria-description') : '';
   if (!detail && !/[\r\n]/.test(full) && !sheetTextClipped(label,displayed)) return '';
   const unit = field.value && percentFields.has(key) && field.parentElement.querySelector('.unit');
@@ -5701,6 +5847,16 @@ function updateRowDeleteButton() {
   const count = sheetRange?.rows?.size || 0;
   get('remove-selected-rows').disabled = Boolean(sheetHistories[mode].pending) || !count;
   get('remove-row-label').textContent = count ? 'Satırları sil (' + count.toLocaleString('tr-TR') + ')' : 'Satırları sil';
+  if (mode === 'market') {
+    const selectAll = get('sheet-head').querySelector('.select-all-cells');
+    if (selectAll) {
+      const total = sheetViewLength();
+      selectAll.setAttribute('aria-checked',count ? (count === total ? 'true' : 'mixed') : 'false');
+      selectAll.title = count && count === total ? 'Seçimi kaldır' : 'Görünen tüm satırları seç ('+shortNumber.format(total)+')';
+      selectAll.setAttribute('aria-label',selectAll.title);
+      selectAll.disabled = !total;
+    }
+  }
 }
 function updateSheetActions() {
   const history = sheetHistories[mode];
@@ -5709,6 +5865,9 @@ function updateSheetActions() {
   get('sheet-redo').disabled = busy || !history.redo.length;
   get('add-row').disabled = get('row-count').disabled = busy;
   get('sheet-output-actions').hidden = !marketSheet;
+  get('product-tools').hidden = !marketSheet;
+  get('product-tools').inert = busy;
+  if (!marketSheet) get('product-empty').hidden = true;
   get('listing-open').disabled = !marketSheet || busy;
   updateTrendyolUploads(marketSheet,busy);
   updateSkuMatchActions(marketSheet,busy);
@@ -5718,7 +5877,7 @@ function updateSheetActions() {
 
 function sameRowValues(a,b) {
   if (a === b) return true;
-  if (a[trendyolRowInfo] !== b[trendyolRowInfo]) return false;
+  if (a[trendyolRowInfo] !== b[trendyolRowInfo] || a[listingOrigin] !== b[listingOrigin]) return false;
   const keys = Object.keys(a);
   return keys.length === Object.keys(b).length && keys.every(key => a[key] === b[key]);
 }
@@ -5759,7 +5918,7 @@ function replaceSheetRowsWithHistory(kind,start,removed,entries,col = 0,control 
 }
 
 function orderedSelectedRows() {
-  return Array.from(sheetRange.rows).sort((a,b) => a - b);
+  return Array.from(sheetRange.rows,sheetDataIndex).sort((a,b) => a - b);
 }
 
 function applySheetChange(change,forward) {
@@ -5784,8 +5943,8 @@ function applySheetChange(change,forward) {
       const deleted = new Set(indices);
       sheetRows.market = rows.filter((row,i) => !deleted.has(i));
     }
-    closeSheetCellTip(); renderMarketWindow(true);
     invalidateSkuMatches();
+    closeSheetCellTip(); renderMarketWindow(true);
   } else if (removed.length === inserted.length) {
     indices.forEach((row,i) => replaceSheetRows(mode,row,1,[inserted[i]]));
   } else {
@@ -5798,7 +5957,9 @@ function commitSelectedRows(indices,entries) {
   const before = indices.map(row => sheetRows[mode][row]);
   const after = entries.map((row,i) => sameRowValues(before[i],row) ? before[i] : row);
   if (after.length && before.every((row,i) => row === after[i])) return;
-  const change = {start:indices[0],col:0,indices,before,after,anchor:sheetRange.anchor.row,end:sheetRange.end.row};
+  const change = {start:indices[0],col:0,indices,before,after,
+    anchor:sheetRange?.rows ? sheetDataIndex(sheetRange.anchor.row) : indices[0],
+    end:sheetRange?.rows ? sheetDataIndex(sheetRange.end.row) : indices.at(-1)};
   if (!after.length) resetSheetSelection();
   applySheetChange(change,true);
   rememberSheetChange(mode,change);
@@ -5806,7 +5967,7 @@ function commitSelectedRows(indices,entries) {
 }
 
 function focusChangedCell(start,col = 0) {
-  const last = sheetRows[mode].length - 1;
+  const last = sheetViewLength() - 1;
   if (last < 0) { get('add-row').focus(); return; }
   const point = {row:Math.min(start,last),col};
   setSheetRange(point);
@@ -5819,7 +5980,8 @@ function replaySheetChange(redo) {
   const change = from.at(-1);
   if (view !== 'sheet' || history.pending || !change) return;
   closeSheetCategory();
-  resetSheetSelection();
+  if (mode === 'market') clearProductFilters();
+  else resetSheetSelection();
   typingControl = null;
   applySheetChange(change,redo);
   from.pop(); to.push(change);
@@ -5843,7 +6005,7 @@ function sheetHistoryShortcut(event) {
     if (key !== 'z' && (key !== 'y' || event.shiftKey)) return;
     redo = key === 'y' || event.shiftKey;
   }
-  if (get('listing-dialog').open) return;
+  if (get('listing-dialog').open || event.target === get('product-search')) return;
   if (event.target === get('row-count') || get('sku-match-panel').contains(event.target) || get('copy-dialog').open) return;
   event.preventDefault();
   replaySheetChange(redo);
@@ -5861,12 +6023,17 @@ function rowsToAdd(field = get('row-count'),length = sheetRows[mode].length) {
 
 function deleteSelectedRows() {
   if (!sheetRange?.rows?.size || sheetHistories[mode].pending) return;
+  const start = sheetRange.rect.top;
   const indices = orderedSelectedRows();
   closeSheetCategory();
   commitSelectedRows(indices,[]);
+  if (mode === 'market' && !sheetViewLength() && productView.indices) {
+    clearProductFilters();
+    renderMarketWindow(true);
+  }
   get('copy-status').textContent = '';
   get('row-add-status').textContent = indices.length.toLocaleString('tr-TR') + ' satır silindi.';
-  focusChangedCell(indices[0]);
+  focusChangedCell(start);
 }
 
 function initializeSheetHistory() {
@@ -5887,6 +6054,171 @@ const marketRowHeight = 37, marketOverscan = 10, rowsPerSpacer = 10000;
 const marketNodes = new Map();
 let marketStart = 0, marketEnd = 0, marketWindowed = false, marketScrollFrame = 0;
 let savedMarketScrollTop = 0;
+
+// Grid selection and scrolling use positions in the filtered view. Edits, history
+// and exports always address the full table, never the currently mounted rows.
+const productView = {filter:'all',indices:null,problems:new Map(),searchIndex:new WeakMap()};
+let productEditPending = false, productEditTimer;
+
+function sheetDataIndex(position) {
+  return mode === 'market' && productView.indices && position >= 0 ? productView.indices[position] : position;
+}
+function sheetViewLength() {
+  return mode === 'market' && productView.indices ? productView.indices.length : sheetRows[mode].length;
+}
+function clearProductFilters() {
+  resetSheetSelection();
+  productView.filter = 'all';
+  productView.indices = null;
+  get('product-search').value = '';
+  get('sheet-scroll').scrollTop = 0;
+}
+function applyProductFilters() {
+  resetSheetSelection();
+  closeSheetCellTip();
+  get('sheet-scroll').scrollTop = 0;
+  get('row-add-status').textContent = '';
+  renderMarketWindow(true);
+}
+
+function productSearchData(row) {
+  let data = productView.searchIndex.get(row);
+  if (data) return data;
+  const codes = [row.barcode,row.sellerSku];
+  const names = [row.productName];
+  for (const original of row[listingOrigin] ?? []) {
+    codes.push(original.code,original.sellerSku);
+    names.push(original.name);
+  }
+  const record = trendyolStep?.books?.prices?.stocks.get(row.barcode.trim());
+  if (record) codes.push(record.sellerSku,...(record.otherSkus ?? []));
+  const keys = [...new Set(codes.filter(Boolean).map(code=>code.trim().toLowerCase()))];
+  data = {keys,text:normalize([...keys,...new Set(names)].join(' '))};
+  productView.searchIndex.set(row,data);
+  return data;
+}
+
+function updateProductView() {
+  const rows = sheetRows.market, books = trendyolStep?.books;
+  const ready = Boolean(books?.products && books?.prices);
+  const review = ready ? listingReview() : null;
+  productView.problems = review?.problems ?? new Map();
+  if (!ready) productView.filter = 'all';
+  const filter = productView.filter;
+  const counts = {all:rows.length,ready:0,issues:productView.problems.size};
+  const raw = get('product-search').value.trim();
+  const tokens = raw.split(/[\t\r\n;]+/).map(value=>value.trim().toLowerCase()).filter(Boolean);
+  const codes = tokens.length > 1 ? new Set(tokens) : null;
+  const query = normalize(raw), found = new Set();
+  const indices = query || filter !== 'all' ? [] : null;
+  rows.forEach((row,index) => {
+    const hasIssue = productView.problems.has(index);
+    const canList = Boolean(row[listingOrigin]) && !hasIssue;
+    if (canList) counts.ready++;
+    if (!indices) return;
+    if (query) {
+      const data = productSearchData(row);
+      if (codes) {
+        let hit = false;
+        for (const key of data.keys) {
+          if (codes.has(key)) {found.add(key);hit = true;}
+        }
+        if (!hit) return;
+      } else if (!data.text.includes(query)) return;
+    }
+    if (filter === 'issues' && !hasIssue || filter === 'ready' && !canList) return;
+    indices.push(index);
+  });
+  // An edit can move rows out of this filter. Never transfer a checked row
+  // to the next product that happens to occupy the same visible position.
+  const previous = productView.indices;
+  if (sheetRange && previous && (!indices || previous.length !== indices.length ||
+      previous.some((index,i)=>index !== indices[i]))) resetSheetSelection();
+  productView.indices = indices;
+  const filters = get('product-filters'), price = get('product-price-source');
+  filters.hidden = price.hidden = !ready;
+  price.value = get('listing-trendyol').checked ? 'trendyol' : 'temu';
+  for (const button of filters.querySelectorAll('button')) {
+    const key = button.dataset.filter;
+    button.setAttribute('aria-pressed',String(filter === key));
+    button.querySelector('span').textContent = shortNumber.format(counts[key]);
+  }
+  const notice = get('product-match-count');
+  notice.hidden = !codes;
+  notice.textContent = codes ? shortNumber.format(codes.size)+' kod arandı · '+shortNumber.format(found.size)+
+    ' eşleşti · '+shortNumber.format(codes.size-found.size)+' bulunamadı' : '';
+  const count = sheetViewLength(), empty = get('product-empty');
+  empty.hidden = count > 0;
+  empty.textContent = rows.length ? 'Arama ve filtreye uygun ürün bulunamadı.' : 'Ürün tablosunda satır yok.';
+  get('market-row-total').textContent = shortNumber.format(count)+(indices ? ' / '+shortNumber.format(rows.length) : '')+' satır';
+  get('market-row-total').hidden = false;
+  if (ready && !sheetHistories.market.pending) {
+    const removed = review.removedRows.length;
+    const message = shortNumber.format(counts.ready)+' ürün aktarıma hazır.'+
+      (counts.issues ? ' '+shortNumber.format(counts.issues)+' sorunlu satır var.' : '')+
+      (removed ? ' Kaynak listeden '+shortNumber.format(removed)+' satır çıkarıldı.' : '');
+    setTrendyolStatus(counts.issues ? 'warning' : 'success',message);
+  }
+  updateRowDeleteButton();
+}
+
+function productIssueText(issues) {
+  if (issues.unmatched) return issues.unmatched;
+  if (issues.price && issues.stock) return 'Fiyat ve stok sorunu';
+  if (issues.stock) return 'Stok eksik veya geçersiz';
+  return issues.price.split('.')[0];
+}
+function listingIssueDetail(issues) {
+  return [issues.unmatched && issues.unmatched+'.',issues.price,issues.stock].filter(Boolean).join(' ');
+}
+function markProductIssue(tr,index) {
+  const issues = productView.problems.get(index);
+  const hint = tr.querySelector('.product-issue');
+  tr.classList.toggle('product-problem',Boolean(issues));
+  hint.hidden = !issues;
+  hint.textContent = issues ? productIssueText(issues) : '';
+  hint.title = issues ? listingIssueDetail(issues) : '';
+}
+function showProductInTable(index) {
+  clearProductFilters();
+  renderMarketWindow(true);
+  revealMarketRow(index);
+  selectInspectedProduct(index);
+  get('sheet-scroll').scrollLeft = 0;
+  const button = sheetRowAt(index)?.querySelector('.row-select');
+  button?.focus({preventScroll:true});
+  button?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function initializeProductFilters() {
+  const input = get('product-search');
+  input.title = 'Excel’den birden fazla barkod veya stok kodu yapıştırabilirsiniz.';
+  input.addEventListener('input',applyProductFilters);
+  input.addEventListener('paste',event=>{
+    const text = event.clipboardData?.getData('text/plain')?.trim();
+    if (!text || !/[\r\n\t]/.test(text)) return;
+    event.preventDefault();
+    input.value = text.split(/[\r\n\t]+/).map(value=>value.trim()).filter(Boolean).join('; ');
+    applyProductFilters();
+  });
+  for (const button of get('product-filters').querySelectorAll('button')) {
+    button.onclick = ()=>{
+      productView.filter = button.dataset.filter;
+      applyProductFilters();
+    };
+  }
+  get('product-price-source').onchange = event=>{
+    get('listing-'+event.target.value).checked = true;
+    applyProductFilters();
+  };
+  document.addEventListener('keydown',event=>{
+    if (mode !== 'market' || view !== 'sheet' || !(event.ctrlKey || event.metaKey) ||
+        event.altKey || event.shiftKey || event.key.toLowerCase() !== 'f' || get('copy-dialog').open) return;
+    event.preventDefault();
+    const search = get('listing-dialog').open ? get('listing-search') : input;
+    search.focus();
+    search.select();
+  });
+}
 
 function setTableSpacer(id,count,rowHeight) {
   const group = get(id);
@@ -5912,27 +6244,23 @@ function clearMarketWindow() {
 }
 function renderMarketWindow(dataChanged = false) {
   if (mode !== 'market' || view !== 'sheet' || renderedSheet !== 'market') return;
-  const rows = sheetRows.market;
+  if (dataChanged && !productEditPending) updateProductView();
+  const count = sheetViewLength();
   const scroller = get('sheet-scroll'), body = get('rows');
-  if (dataChanged && body.parentElement.getAttribute('aria-rowcount') !== String(rows.length + 1)) {
-    body.parentElement.setAttribute('aria-rowcount',String(rows.length + 1));
-    const total = get('market-row-total');
-    total.textContent = rows.length.toLocaleString('tr-TR') + ' satır';
-    total.hidden = false;
-  }
-  marketWindowed = rows.length > 36;
+  if (dataChanged) body.parentElement.setAttribute('aria-rowcount',String(count + 1));
+  marketWindowed = count > 36;
   scroller.classList.toggle('windowed',marketWindowed);
   const visible = Math.ceil((scroller.clientHeight || 550) / marketRowHeight);
-  const first = Math.max(0,Math.min(rows.length - visible,Math.floor((scroller.scrollTop || 0) / marketRowHeight)));
+  const first = Math.max(0,Math.min(count - visible,Math.floor((scroller.scrollTop || 0) / marketRowHeight)));
   const start = marketWindowed ? Math.max(0,first - marketOverscan) : 0;
-  const end = marketWindowed ? Math.min(rows.length,first + visible + marketOverscan + 1) : rows.length;
+  const end = marketWindowed ? Math.min(count,first + visible + marketOverscan + 1) : count;
   if (!dataChanged && start === marketStart && end === marketEnd) return;
   const focusWasInBody = body.contains(document.activeElement);
   for (const [index,tr] of marketNodes) {
     if (index < start || index >= end) { tr.remove(); marketNodes.delete(index); }
   }
   for (let index=start; index<end; index++) {
-    const row = rows[index];
+    const dataIndex = sheetDataIndex(index), row = sheetRows.market[dataIndex];
     let tr = marketNodes.get(index);
     if (!tr) {
       tr = makeSheetRow(row,index);
@@ -5947,11 +6275,14 @@ function renderMarketWindow(dataChanged = false) {
       }
       updateSheetRow(tr,row);
     }
+    if (tr.dataIndex !== dataIndex) numberSheetRow(tr,index);
+    tr.dataIndex = dataIndex;
+    if (dataChanged || tr.marketData !== row) markProductIssue(tr,dataIndex);
     tr.marketData = row;
   }
   marketStart = start; marketEnd = end;
   setTableSpacer('market-space-before',start,marketRowHeight);
-  setTableSpacer('market-space-after',rows.length - end,marketRowHeight);
+  setTableSpacer('market-space-after',count - end,marketRowHeight);
   if (sheetRange) drawSheetSelection();
   if (gridDrag?.source && gridDrag.toRow > gridDrag.source.bottom) {
     paintCells({...gridDrag.source,top:gridDrag.source.bottom + 1,bottom:gridDrag.toRow},true,'data-fill-preview');
@@ -5962,7 +6293,7 @@ function renderMarketWindow(dataChanged = false) {
   updateSheetNavigation();
 }
 function revealMarketRow(index) {
-  if (!marketWindowed || index < 0 || index >= sheetRows.market.length) return;
+  if (!marketWindowed || index < 0 || index >= sheetViewLength()) return;
   const scroller = get('sheet-scroll'), top = index * marketRowHeight;
   const height = Math.max(marketRowHeight,(scroller.clientHeight || 550) - (get('sheet-head').offsetHeight || 40));
   if (top < scroller.scrollTop) scroller.scrollTop = top;
@@ -5990,6 +6321,9 @@ const trendyolSourceFields = {products:['commission','marketVat'],prices:['gross
 const trendyolConflictLabels = {gross:'Fiyat',stock:'Stok',commission:'Komisyon',marketVat:'KDV'};
 // A symbol travels with an edited row without becoming a column or a clipboard value.
 const trendyolRowInfo = Symbol('Trendyol aktarımı');
+// Keep physical product rows attached through grouping, edits, deletion and undo.
+// A barcode edit must never attach another product's description or images.
+const listingOrigin = Symbol('Ürün Listesi satırları');
 
 function groupTrendyolRows(input,kind) {
   const rows = [], byBarcode = new Map(), awaiting = kind === 'products' ? 'prices' : 'products';
@@ -6001,6 +6335,7 @@ function groupTrendyolRows(input,kind) {
       if (code) byBarcode.set(code,row);
       continue;
     }
+    if (kind === 'products' && item[listingOrigin]) existing[listingOrigin].push(...item[listingOrigin]);
     if (!existing.productName) existing.productName = item.productName;
     const {conflicts} = existing[trendyolRowInfo];
     for (const key of trendyolSourceFields[kind]) {
@@ -6021,6 +6356,7 @@ function mergeTrendyolRows(current,incoming,kind) {
     const merged = {...row};
     let conflicts = row[trendyolRowInfo]?.conflicts ?? [];
     if (match) {
+      if (kind === 'products') merged[listingOrigin] = match[listingOrigin];
       const priceRow = kind === 'prices' ? match : row;
       if (!used.has(code) && priceRow.stock && cashInput(priceRow.gross,true) !== null) withStockAndPrice++;
       used.add(code);
@@ -6137,9 +6473,13 @@ function setTrendyolStatus(state,message) {
 function showTrendyolStep(step) {
   const previous = trendyolStep;
   trendyolStep = step;
-  if (previous?.books !== step?.books) invalidateSkuMatches();
+  if (previous?.books !== step?.books) {
+    productView.searchIndex = new WeakMap();
+    invalidateSkuMatches();
+  }
   if (!step) {
     setTrendyolStatus('info','');
+    renderMarketWindow(true);
     return;
   }
   let message;
@@ -6223,13 +6563,17 @@ async function importTrendyolFile(source,file) {
       throw new Error('Bu dosya “' + trendyolFileNames[fileSource] + '” alanına ait. Burada “' + trendyolFileNames[source] + '” dosyasını seçin.');
     }
     const kind = trendyolStep?.next ? fileSource : result.kind;
-    const prepared = prepareTrendyolImport(rows,kind,sheetRows.market,trendyolStep?.next);
-    prepared.step.files = {...trendyolStep?.files,[source]:file.name};
     const books = {...trendyolStep?.books};
     if (source === 'products') {
-      const original = rows.map(r => ({n:r.sourceRow,code:r.barcode,name:r.productName,sellerSku:r.sellerSku}));
-      books.products = {file,layout:result.layout,rows:original,duplicates:duplicateCodes(original,'code'),codes:new Set(original.map(row=>row.code))};
+      const original = rows.map(row => {
+        const item = {n:row.sourceRow,code:row.barcode,name:row.productName,sellerSku:row.sellerSku};
+        row[listingOrigin] = [item];
+        return item;
+      });
+      books.products = {file,layout:result.layout,rows:original,duplicates:duplicateCodes(original,'code')};
     }
+    const prepared = prepareTrendyolImport(rows,kind,sheetRows.market,trendyolStep?.next);
+    prepared.step.files = {...trendyolStep?.files,[source]:file.name};
     if (source === 'prices' || (result.kind === 'complete' && !books.prices && result.layout.columns.stock !== undefined)) {
       const stocks = new Map();
       for (const row of rows) {
@@ -6239,10 +6583,11 @@ async function importTrendyolFile(source,file) {
         if (old) {
           old.duplicate = true;
           old.allPricesZero = old.allPricesZero && zeroPrice;
+          if (row.sellerSku && row.sellerSku !== old.sellerSku) (old.otherSkus ??= []).push(row.sellerSku);
         } else {
           const buybox = row.buybox?.trim(), buyboxLira = row.buyboxLira ?? null;
           stocks.set(row.barcode,{
-            stock:row.stock ?? '',trendyolLira:row.grossLira ?? null,buyboxLira,sellerSku:row.sellerSku,
+            stock:row.stock ?? '',gross:row.gross,trendyolLira:row.grossLira ?? null,buyboxLira,sellerSku:row.sellerSku,
             invalidBuybox:Boolean(buybox && !/^[-–—]$/.test(buybox) && buyboxLira === null),
             duplicate:false,allPricesZero:zeroPrice
           });
@@ -6252,7 +6597,7 @@ async function importTrendyolFile(source,file) {
     }
     prepared.step.books = books;
     if (mode === 'market' && view === 'sheet') {
-      resetSheetSelection();
+      clearProductFilters();
       get('row-add-status').textContent = get('copy-status').textContent = '';
       get('row-count').setCustomValidity('');
     }
@@ -6271,7 +6616,10 @@ async function importTrendyolFile(source,file) {
     if (url) URL.revokeObjectURL(url);
     activeExcelImport = null;
     history.pending = null;
-    if (mode === 'market') updateSheetActions();
+    if (mode === 'market') {
+      updateSheetActions();
+      renderMarketWindow(true);
+    }
   }
 }
 
@@ -6284,6 +6632,7 @@ function initializeTrendyolImport() {
   }
   get('restart-import').onclick = () => {
     if (!trendyolStep || sheetHistories.market.pending) return;
+    clearProductFilters();
     get('row-add-status').textContent = '';
     for (const source of Object.keys(trendyolSourceFields)) get('trendyol-' + source + '-file').value = '';
     rememberSheetChange('market',{start:0,col:0,before:[],after:[],importStep:{before:trendyolStep,after:null}});
@@ -6735,15 +7084,9 @@ function visitSkuSource(index) {
   if (!row?.source) return;
   const target = nextSkuSource(row);
   if (skuSelection) setSkuSelection(null);
-  revealMarketRow(target);
-  const heading = sheetRowAt(target)?.querySelector('.row-select');
-  if (!heading) return;
+  showProductInTable(target);
   row.productName = sheetRows.market[target].productName ?? '';
   skuCursor = inspectedSku = index; lastInspectedProduct = -1;
-  selectInspectedProduct(target);
-  get('sheet-scroll').scrollLeft = 0;
-  heading.focus({preventScroll:true});
-  heading.scrollIntoView({block:'nearest',inline:'nearest'});
   row.nextSource = (row.nextSource + 1) % (1 + (row.source.others?.length || 0));
   drawSkuMatchWindow(true);
 }
@@ -6751,17 +7094,18 @@ function visitSkuSource(index) {
 function visitProductMatch(index) {
   if (get('sku-match-panel').hidden || mode !== 'market' || view !== 'sheet' || sheetHistories.market.pending) return;
   if (skuRefreshTimer !== null) refreshSkuMatches();
-  const product = sheetRows.market[index], code = String(product?.barcode ?? '').trim();
+  const dataIndex = sheetDataIndex(index);
+  const product = sheetRows.market[dataIndex], code = String(product?.barcode ?? '').trim();
   const positions = targetsBySku.get(code);
   if (positions === undefined) return;
   if (skuSelection) setSkuSelection(null);
-  if (lastInspectedProduct === index || skuMatchRows[inspectedSku]?.code.trim() !== code) {
-    inspectedSku = nextSkuTarget(positions,lastInspectedProduct === index ? inspectedSku : -1);
+  if (lastInspectedProduct === dataIndex || skuMatchRows[inspectedSku]?.code.trim() !== code) {
+    inspectedSku = nextSkuTarget(positions,lastInspectedProduct === dataIndex ? inspectedSku : -1);
   }
-  lastInspectedProduct = index;
+  lastInspectedProduct = dataIndex;
   const match = skuMatchRows[inspectedSku];
   match.productName = product.productName ?? '';
-  match.nextSource = match.source.first === index ? 0 : match.source.others.indexOf(index) + 1;
+  match.nextSource = match.source.first === dataIndex ? 0 : match.source.others.indexOf(dataIndex) + 1;
   selectInspectedProduct(index);
   const {number} = revealSkuCell(inspectedSku);
   number.focus({preventScroll:true});
@@ -6772,13 +7116,13 @@ function syncProductMatchButtons() {
   const rail = get('product-match-actions');
   if (rail.hidden) return;
   for (const [index,button] of productMatchButtons) {
-    if (!marketNodes.has(index) || !targetsBySku.has(String(sheetRows.market[index]?.barcode ?? '').trim())) {
+    if (!marketNodes.has(index) || !targetsBySku.has(String(sheetRows.market[sheetDataIndex(index)]?.barcode ?? '').trim())) {
       button.remove(); productMatchButtons.delete(index);
     }
   }
   let slot = 0;
   for (const tr of get('rows').children) {
-    const index = Number(tr.dataset.index), code = String(sheetRows.market[index]?.barcode ?? '').trim();
+    const index = Number(tr.dataset.index), code = String(sheetRows.market[sheetDataIndex(index)]?.barcode ?? '').trim();
     const positions = targetsBySku.get(code);
     if (positions === undefined) continue;
     let button = productMatchButtons.get(index);
@@ -6793,7 +7137,7 @@ function syncProductMatchButtons() {
       productMatchButtons.set(index,button);
     }
     button.title = 'Ürünü Temu SKU listesinde gör' + (typeof positions === 'number' ? '' : ' (' + positions.size + ' eşleşme)');
-    button.setAttribute('aria-label',(index + 1) + '. satır, ' + code + ' – ' + button.title);
+    button.setAttribute('aria-label',(sheetDataIndex(index) + 1) + '. satır, ' + code + ' – ' + button.title);
     button.disabled = Boolean(sheetHistories.market.pending);
     slot++;
   }
@@ -6922,42 +7266,78 @@ function duplicateCodes(rows,key) {
   return repeated;
 }
 
-function buildExportRows(kind) {
-  const listing = kind === 'listing';
-  const direct = listing && get('listing-trendyol').checked;
-  const products = trendyolStep?.books?.products, prices = trendyolStep?.books?.prices;
-  const source = listing ? products : priceBook;
-  if (!source) return [];
-  return source.rows.map(original => {
-    const code = original.code, stockRecord = prices?.stocks.get(code);
-    const duplicate = source.duplicates.has(code) || products?.duplicates.has(code) || stockRecord?.duplicate;
-    const hit = (!direct || duplicate) ? marketSkuIndex().get(code) : null;
-    const collision = duplicate || hit?.others?.length;
+function listingEntry(original,tableIndex,books,direct) {
+  const {code} = original, row = sheetRows.market[tableIndex];
+  const record = books.prices?.stocks.get(code);
+  const duplicate = books.products.duplicates.has(code) || record?.duplicate || marketSkuIndex().get(code)?.others?.length;
+  let problem = '';
+  if (!code || !row.barcode.trim()) problem = 'SKU eksik';
+  else if (row.barcode.trim() !== code) problem = 'Kaynak barkod değişti';
+  else if (duplicate) {
+    problem = 'Tekrarlanan SKU';
+    for (const key of row[trendyolRowInfo]?.conflicts ?? []) problem += ' · '+trendyolConflictLabels[key]+' çelişkili';
+  } else if (!record) problem = 'Stok & Fiyat’ta yok';
+
+  // Preserve the original Excel precision until the seller edits the selling price.
+  const edited = record && !problem && row.gross !== record.gross;
+  const trendyolLira = edited ? floorToLira(cashInput(row.gross,true)) : record?.trendyolLira ?? null;
+  const stock = record?.stock ? Number(record.stock) : null;
+  let transferLira = direct ? trendyolLira : floorToLira(skuPriceCents(row));
+  if (!direct && problem) transferLira = record?.allPricesZero && cashInput(row.gross,true) === 0 ? 0 : null;
+  return {
+    n:original.n,code,tableIndex,name:original.name || row.productName || '',
+    sellerSku:original.sellerSku,stockSku:record?.sellerSku,
+    stock,transferLira,trendyolLira,buyboxLira:record?.buyboxLira ?? null,
+    issues:listingRowIssues(problem,record,trendyolLira,transferLira,stock,direct)
+  };
+}
+
+let cachedListing = null;
+function listingReview() {
+  const books = trendyolStep?.books, direct = get('listing-trendyol').checked;
+  if (cachedListing?.revision === marketRevision && cachedListing.books === books && cachedListing.direct === direct) return cachedListing;
+  const rows = [], removedRows = [], sources = new Map(), problems = new Map();
+  let extra = 0;
+  if (books?.products) {
+    sheetRows.market.forEach((row,index) => {
+      const originals = row[listingOrigin];
+      if (originals) {
+        for (const item of originals) sources.set(item,index);
+      } else if (sheetRowHasData(row)) {
+        problems.set(index,{unmatched:'Ürün Listesi’nde yok'});
+        extra++;
+      }
+    });
+    // Iterate the original order even when Stok & Fiyat was imported first.
+    for (const original of books.products.rows) {
+      const index = sources.get(original);
+      if (index === undefined) {
+        removedRows.push(original.n);
+        continue;
+      }
+      const entry = listingEntry(original,index,books,direct);
+      rows.push(entry);
+      if (entry.issues) problems.set(index,entry.issues);
+    }
+  }
+  cachedListing = {revision:marketRevision,books,direct,rows,removedRows,problems,extra};
+  return cachedListing;
+}
+
+function buildPriceRows() {
+  if (!priceBook) return [];
+  const books = trendyolStep?.books, index = marketSkuIndex();
+  return priceBook.rows.map(original => {
+    const code = original.code, hit = index.get(code);
+    const collision = priceBook.duplicates.has(code) || books?.products?.duplicates.has(code) ||
+      books?.prices?.stocks.get(code)?.duplicate || hit?.others?.length;
     const tableRow = hit ? sheetRows.market[hit.first] : null;
     const cents = tableRow && !collision ? skuPriceCents(tableRow) : null;
-    // Stocks have already been validated by the Excel reader. An empty cell is different from zero.
-    const stockText = stockRecord?.stock, stock = stockText ? Number(stockText) : null;
     let problem = '';
     if (!code) problem = 'SKU eksik';
     else if (collision) problem = 'Tekrarlanan SKU';
-    else if (!listing && (!original.id || source.repeatedIds.has(original.id))) problem = original.id ? 'Tekrarlanan SKU ID' : 'SKU ID eksik';
-    else if ((!direct && !tableRow) || (listing && !stockRecord)) problem = 'Eşleşme yok';
-    if (listing) {
-      const trendyolLira = stockRecord?.trendyolLira ?? null;
-      let transferLira = direct ? trendyolLira : floorToLira(cents);
-      if (collision && tableRow) {
-        const conflicts = tableRow[trendyolRowInfo]?.conflicts ?? [];
-        for (const key of conflicts) problem += ' · '+trendyolConflictLabels[key]+' çelişkili';
-        // A repeated barcode still blocks export, even when all its prices agree at zero.
-        if (!direct && !hit.others?.length && stockRecord?.allPricesZero && cashInput(tableRow.gross,true) === 0) transferLira = 0;
-      }
-      return {
-        n:original.n,code,name:original.name || tableRow?.productName || '',
-        sellerSku:original.sellerSku,stockSku:stockRecord?.sellerSku,
-        stock,transferLira,trendyolLira,buyboxLira:stockRecord?.buyboxLira ?? null,
-        issues:listingRowIssues(problem,stockRecord,trendyolLira,transferLira,stock,direct)
-      };
-    }
+    else if (!original.id || priceBook.repeatedIds.has(original.id)) problem = original.id ? 'Tekrarlanan SKU ID' : 'SKU ID eksik';
+    else if (!tableRow) problem = 'Eşleşme yok';
     const matched = !problem;
     if (matched) {
       if (original.priceFormula) problem = 'Mevcut fiyatta formül var';
@@ -7022,7 +7402,7 @@ function paintPricePreview() {
   controls.append(filter,nav);scroll.append(table);target.append(scroll,controls);
 }
 function refreshPricePreview() {
-  const state=pricePreview, rows=state.rows=buildExportRows('prices');
+  const state=pricePreview, rows=state.rows=buildPriceRows();
   const summary=get('price-summary');summary.replaceChildren();
   const ready=rows.filter(r=>!r.problem).length, matched=rows.filter(r=>r.matched).length;
   if (rows.length) {
@@ -7069,7 +7449,7 @@ const listingFilters = {
 function listingRowIssues(matchProblem,stockRecord,trendyolLira,transferLira,stock,direct) {
   let price = '';
   if (trendyolLira === null) price = 'Trendyol satış fiyatı eksik veya geçersiz.';
-  else if (!direct && (!Number.isSafeInteger(transferLira) || transferLira < 0)) price = 'Temu temel fiyatı hesaplanamadı. Hesaplama tablosundaki satış fiyatını, oranları ve platform hizmet bedelini kontrol edin.';
+  else if (!matchProblem && !direct && (!Number.isSafeInteger(transferLira) || transferLira < 0)) price = 'Temu temel fiyatı hesaplanamadı. Hesaplama tablosundaki satış fiyatını, oranları ve platform hizmet bedelini kontrol edin.';
   if (stockRecord?.invalidBuybox) price = (price+' BuyBox fiyatı geçersiz.').trim();
   if (!matchProblem && !price && stock !== null) return null;
   return {unmatched:matchProblem,price,stock:stock === null ? 'Stok adedi eksik veya geçersiz.' : ''};
@@ -7132,7 +7512,7 @@ function renderListingSummary(books) {
   } else if (counts.all && books?.products && books?.prices) {
     line('ok','check','Tüm ürünler eşleşti. Fiyat ve stok bilgileri geçerli.');
   }
-  if (extra) line('warn',null,'Yalnızca Stok & Fiyat dosyasında bulunan '+shortNumber.format(extra)+' ek SKU aktarım dışında.');
+  if (extra) line('warn',null,'Ürün Listesi’nde bulunmayan '+shortNumber.format(extra)+' satır aktarım dışında.');
 }
 
 function updateListingActions() {
@@ -7142,8 +7522,12 @@ function updateListingActions() {
   const allowed=Boolean(books?.products && books?.prices && counts.all && !counts.issues);
   const included=allowed ? counts.all : 0;
   get('listing-export-count').textContent=shortNumber.format(included)+' SKU aktarılacak';
-  get('listing-excluded').textContent=counts.issues ? shortNumber.format(counts.all)+' SKU, sorunlar giderilene kadar aktarılmayacak.' :
-    shortNumber.format(extra)+(extra ? ' ek SKU' : ' SKU')+' aktarılmayacak';
+  const excluded = [];
+  if (counts.issues) excluded.push('İndirmek için sorunlu satırları düzeltin veya tablodan silin.');
+  const removed = listingPreview.removedRows.length;
+  if (removed) excluded.push('Kaynak listeden '+shortNumber.format(removed)+' satır çıkarıldı.');
+  if (extra) excluded.push(shortNumber.format(extra)+' ek SKU aktarım dışında.');
+  get('listing-excluded').textContent=excluded.join(' ') || 'Tüm satırlar dahil.';
   const consent=get('listing-consent'), save=get('listing-save');
   get('listing-price-source').disabled=writingWorkbook;
   consent.disabled=!allowed || writingWorkbook;
@@ -7188,13 +7572,24 @@ function listingTableRow(row,index) {
   cell(row.stock === null ? '—' : shortNumber.format(row.stock),'num');
   const issues=row.issues;
   const label=issues ? (issues.unmatched || (issues.price ? 'Fiyat sorunu' : 'Stok sorunu')) : 'Hazır';
-  const detail=issues ? [issues.unmatched && issues.unmatched+'.',issues.price,issues.stock].filter(Boolean).join(' ') :
+  const detail=issues ? listingIssueDetail(issues) :
     'Aktarıma hazır. Fiyat ve stok bilgileri geçerli.';
   const status=element('span',undefined,'listing-status');
   status.dataset.tone=issues ? 'warn' : 'ok';
   status.dataset.listingTip=detail;status.tabIndex=0;status.setAttribute('aria-label',detail);
   status.append(listingIcon(issues ? 'warn' : 'check'),element('span',label,'listing-ellipsis'));
-  tr.insertCell().append(status);
+  const statusCell=tr.insertCell();
+  statusCell.append(status);
+  if (issues) {
+    const jump=element('button','Tabloda göster','listing-jump');
+    jump.type='button';
+    jump.setAttribute('aria-label',(row.code || 'Satır '+row.n)+' · Tabloda göster');
+    jump.onclick=()=>{
+      get('listing-dialog').close();
+      showProductInTable(row.tableIndex);
+    };
+    statusCell.append(jump);
+  }
   return tr;
 }
 
@@ -7256,7 +7651,8 @@ function filterListingPreview() {
   get('listing-show-issues').setAttribute('aria-pressed',String(filter==='issues'));
   get('listing-table').setAttribute('aria-rowcount',String(total+1));
   empty.hidden=total>0;
-  if (!total) empty.textContent=state.rows.length ? 'Arama ve filtreye uygun ürün bulunamadı.' : 'Ürün Listesi yüklenmedi.';
+  if (!total) empty.textContent=state.rows.length ? 'Arama ve filtreye uygun ürün bulunamadı.' :
+    (trendyolStep?.books?.products ? 'Aktarılacak ürün kalmadı.' : 'Ürün Listesi yüklenmedi.');
   hideListingTip();state.nodes.clear();state.first=state.end=-1;
   get('listing-window').replaceChildren();
   get('listing-scroll').scrollTo(0,0);
@@ -7267,12 +7663,11 @@ function refreshListingPreview() {
   const state=listingPreview, books=trendyolStep?.books;
   get('listing-consent').checked=false;get('listing-message').textContent='';
   state.direct=get('listing-trendyol').checked;state.revision=marketRevision;
-  state.rows=buildExportRows('listing');
+  const review=listingReview();
+  state.rows=review.rows;
+  state.removedRows=review.removedRows;
   state.counts=listingCounts(state.rows);
-  state.extra=0;
-  if (books?.products && books?.prices) {
-    for (const code of books.prices.stocks.keys()) if (!books.products.codes.has(code)) state.extra++;
-  }
+  state.extra=review.extra;
   updateListingFiles(books);setListingColumns(state.direct);renderListingSummary(books);
   updateListingActions();filterListingPreview();
 }
@@ -7288,7 +7683,10 @@ function initializeListingPreview() {
   const dialog=get('listing-dialog'), scroll=get('listing-scroll');
   get('listing-table').style.setProperty('--listing-row-height',listingRowHeight+'px');
   get('listing-open').onclick=showListingPreview;
-  get('listing-price-source').onchange=refreshListingPreview;
+  get('listing-price-source').onchange=()=>{
+    applyProductFilters();
+    refreshListingPreview();
+  };
   get('listing-search').oninput=filterListingPreview;
   get('listing-filter').onchange=filterListingPreview;
   get('listing-show-issues').onclick=()=>{get('listing-filter').value='issues';filterListingPreview();};
@@ -7404,7 +7802,7 @@ function clipboardPriceRows(rows) {
 }
 async function copyTemplatePrices() {
   if (!priceBook || priceReading || sheetHistories.market.pending || get('sku-match-panel').hidden || priceMethod!=='file') return;
-  const rows=buildExportRows('prices');
+  const rows=buildPriceRows();
   if (!rows.some(row=>!row.problem)) return;
   const note=get('price-message');
   try {
@@ -7425,7 +7823,7 @@ async function saveListing() {
   writingWorkbook=true;note.textContent='';updateListingActions();
   try {
     const entries=state.rows.map(({n,code,trendyolLira,transferLira,buyboxLira,stock})=>({n,code,trendyolLira,transferLira,buyboxLira,stock}));
-    const {bytes}=await runWorkbookJob(products.file,{task:'export-listing',layout:products.layout,entries,direct});
+    const {bytes}=await runWorkbookJob(products.file,{task:'export-listing',layout:products.layout,entries,direct,removedRows:state.removedRows});
     if (session!==listingSession || !dialog.open) return;
     if (revision!==marketRevision || products!==trendyolStep?.books?.products || prices!==trendyolStep?.books?.prices) {
       throw Error('Veriler değişti. Güncel önizlemeyi kontrol edin.');
@@ -7736,7 +8134,7 @@ function updateViewValues() {
     queuePriceStackLayout();
   } else {
     for (const tr of get('rows').children) {
-      const row = sheetRows[mode][Number(tr.dataset.index)];
+      const row = sheetRows[mode][sheetDataIndex(Number(tr.dataset.index))];
       updateSheetRow(tr,row);
     }
   }
@@ -7812,7 +8210,7 @@ function updateSheetRow(tr,row,resetExample = false) {
 }
 function numberSheetRow(tr,index) {
   tr.dataset.index = String(index);
-  const button = tr.firstElementChild.firstElementChild, number = index + 1;
+  const button = tr.firstElementChild.firstElementChild, number = sheetDataIndex(index) + 1;
   button.textContent = String(number);
   button.setAttribute('aria-label',number + '. satırı seç');
   for (const input of tr.querySelectorAll('[data-key]')) {
@@ -7833,6 +8231,11 @@ function makeSheetRow(row,index) {
   const selectRow = document.createElement('button');
   selectRow.type = 'button'; selectRow.className = 'row-select';
   selectRow.title = 'Satırı seçmek için tıklayın. Bir aralığı sürükleyerek veya Shift ile, ayrı satırları Ctrl veya ⌘ ile seçin.';
+  if (mode === 'market') {
+    selectRow.setAttribute('role','checkbox');
+    selectRow.setAttribute('aria-checked','false');
+    selectRow.title = 'Satırı seçin veya seçimi kaldırın. Aralık seçmek için Shift ile tıklayın.';
+  }
   number.append(selectRow);
   tr.append(number);
   for (const key of sheetFieldsFor[mode]) {
@@ -7848,12 +8251,27 @@ function makeSheetRow(row,index) {
       const position = Number(tr.dataset.index);
       const col = cell.cellIndex - firstDataCell;
       if (sheetRange?.rows) setSheetRange({row:position,col});
-      const updated = {...sheetRows[mode][position],[key]:input.value};
+      const dataIndex = sheetDataIndex(position);
+      const updated = {...sheetRows[mode][dataIndex],[key]:input.value};
       if (key === 'category') applyCategory(input.value,(field,value) => { updated[field] = value; });
       const typing = key !== 'category' && !['insertFromPaste','deleteByCut','insertFromDrop'].includes(event.inputType);
-      commitSheetRows(position,1,[updated],col,typing ? input : null);
+      productEditPending = mode === 'market';
+      try { commitSheetRows(dataIndex,1,[updated],col,typing ? input : null); }
+      finally { productEditPending = false; }
+      if (mode === 'market') {
+        // Keep the edited row in place until the user leaves a filtered cell.
+        clearTimeout(productEditTimer);
+        if (!productView.indices) productEditTimer = setTimeout(()=>renderMarketWindow(true),180);
+      }
     });
     cell.append(input);
+    if (mode === 'market') {
+      input.addEventListener('change',()=>{
+        clearTimeout(productEditTimer);
+        productEditTimer = setTimeout(()=>renderMarketWindow(true),0);
+      });
+      if (key === 'productName') cell.append(element('span','','product-issue'));
+    }
     if (percentFields.has(key)) {
       cell.className = 'sheet-rate'; input.setAttribute('aria-description','Yüzde');
       input.placeholder = ' ';
@@ -7890,6 +8308,7 @@ function renderSheet() {
   const selectAll = document.createElement('button');
   selectAll.type = 'button'; selectAll.className = 'select-all-cells';
   selectAll.title = 'Tüm hücreleri seç'; selectAll.setAttribute('aria-label',selectAll.title);
+  if (mode === 'market') selectAll.setAttribute('role','checkbox');
   selectAll.onclick = selectAllSheetCells;
   corner.append(selectAll);
   head.append(corner);
@@ -8023,6 +8442,7 @@ async function addBlankRows(event) {
   if (count === null) return;
 
   if (kind === 'market') {
+    if (productView.indices) clearProductFilters();
     const entries = Array(count).fill(blankSheetRow(kind));
     commitSheetRows(start,0,entries);
     get('row-add-status').textContent = count.toLocaleString('tr-TR') + ' satır eklendi.';
@@ -8228,6 +8648,7 @@ initializeExcelOutputs();
 initializeSheetClipboard();
 initializeSheetColumns();
 initializeMarketWindow();
+initializeProductFilters();
 initializeSheetHistory();
 initializeTrendyolImport();
 initializeSkuMatching();
